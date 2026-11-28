@@ -307,8 +307,9 @@ function boot(): void {
   if (booting) return;
   booting = true;
   let found = false;
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       state = normalise(JSON.parse(raw));
       found = true;
@@ -341,6 +342,17 @@ function boot(): void {
     )
     .finally(() => {
       booted = true;
+      // 사진을 읽는 동안 다른 탭이 저장했으면 그쪽을 따른다. 안 그러면 아래 persist가 처음 읽은 옛 기록으로 덮어쓴다
+      // (이 동안 들어온 storage 이벤트는 booted 전이라 버려진다).
+      try {
+        const latest = window.localStorage.getItem(STORAGE_KEY);
+        if (latest && latest !== raw) {
+          state = withPhotos(normalise(JSON.parse(latest)), stored ?? new Map());
+          found = true;
+        }
+      } catch {
+        // 깨진 값이면 처음 읽은 것 그대로.
+      }
       // 채워 넣은 ageAsOf를 바로 저장해 둔다. 안 그러면 다음에 열 때 또 오늘로
       // 채워져서 나이가 영영 제자리를 맴돈다. 기록 안에 있던 옛 사진도 이때 IndexedDB로 옮겨진다.
       if (found) persist();

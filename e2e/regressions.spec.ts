@@ -238,3 +238,29 @@ test("백업에 이상한 id가 들어 있어도 주소를 깨뜨리지 않고 �
   await page.waitForURL(/\/people\/detail\/?\?id=[A-Za-z0-9-]+$/);
   await expect(page.getByTestId("story")).toBeVisible();
 });
+
+test("앱이 사진을 읽는 동안 다른 탭이 저장한 기록을 옛 기록으로 덮지 않는다", async ({ page }) => {
+  await setUpProfile(page, 35);
+  // 사진 저장소(IndexedDB) 열기를 1.5초 늦춘다. 바쁜 폰에서 생기는 틈을 흉내 낸다.
+  await page.addInitScript(() => {
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...args: Parameters<typeof open>) {
+      const req = open.apply(this, args);
+      const set = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "onsuccess")!.set!;
+      Object.defineProperty(req, "onsuccess", {
+        set(fn: (e: Event) => void) { set.call(req, (e: Event) => setTimeout(() => fn.call(req, e), 1500)); },
+      });
+      return req;
+    };
+  });
+  await page.goto("/");
+  await page.evaluate((key) => {
+    const v = JSON.parse(localStorage.getItem(key)!);
+    v.people = [{ id: "x", name: "엄마", ageYears: 60, lifeExpectancy: 85, frequency: { count: 1, unit: "month" }, filters: [],
+      createdAt: "", updatedAt: "" }];
+    localStorage.setItem(key, JSON.stringify(v));
+  }, STORAGE_KEY);
+  await page.waitForTimeout(2500);
+  const people = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).people.length, STORAGE_KEY);
+  expect(people).toBe(1);
+});

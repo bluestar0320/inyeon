@@ -33,7 +33,30 @@ export type DeckCard = {
   ribbon?: string | null;
   /** 펼치기 효과에서 이 카드를 가리키는 이름. person:id / moment:id. */
   flipKey?: string;
+  /** 사진 아래 이름과 번갈아 보이는 한 줄(인연은 자주 하시는 말, 순간은 메모 첫 줄). */
+  alt?: string | null;
 };
+
+const CAPTION = "font-hand mt-2 block truncate px-1 text-[22px] leading-tight text-ink-800";
+/** 이름 ↔ 그 한 줄을 바꾸는 간격. */
+const SWAP_MS = 1000;
+
+/** 맨 위 장의 사진 아래 칸. 화면 낭독기에는 이름만 읽힌다(1초마다 바뀌는 글은 읽기 어렵다). */
+function SwapCaption({ title, alt }: { title: string; alt: string }) {
+  const [showAlt, setShowAlt] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setShowAlt((s) => !s), SWAP_MS);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <>
+      <span className="sr-only">{title}</span>
+      <span key={String(showAlt)} aria-hidden="true" className={`${CAPTION} caption-swap`}>
+        {showAlt ? alt : title}
+      </span>
+    </>
+  );
+}
 
 export type CardRowHandle = {
   go(step: number): void;
@@ -406,9 +429,11 @@ const CardRow = forwardRef<CardRowHandle, Props>(function CardRow(
                 className="block"
               >
                 <Polaroid src={c.photo} size="md">
-                  <span className="font-hand mt-2 block truncate px-1 text-[22px] leading-tight text-ink-800">
-                    {c.title}
-                  </span>
+                  {c.alt && slot === 0 ? (
+                    <SwapCaption title={c.title} alt={c.alt} />
+                  ) : (
+                    <span className={CAPTION}>{c.title}</span>
+                  )}
                 </Polaroid>
                 {c.ribbon && (
                   <span className="absolute right-0 top-4 rounded-l-sm bg-ink-800 px-2 py-0.5 text-[11px] text-onInk">

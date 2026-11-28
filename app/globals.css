@@ -571,6 +571,18 @@
     }
   }
 
+  /* 사진 아래 이름 ↔ 자주 하시는 말. 바뀔 때 살짝 번진다. */
+  @media (prefers-reduced-motion: no-preference) {
+    .caption-swap {
+      animation: caption-swap 0.25s ease-out;
+    }
+  }
+  @keyframes caption-swap {
+    from {
+      opacity: 0;
+    }
+  }
+
   /*
    * 첫 화면 칸은 화면 높이에 딱 맞추고 사진 더미가 남은 자리만큼 줄어든다(Deck, CardRow).
    * 글씨를 키운 사람은 문장만으로도 자리가 모자랄 수 있어, 예전처럼 칸이 늘어나 스크롤되고 더미는 제 크기를 지킨다.

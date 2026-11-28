@@ -56,6 +56,45 @@ test("사람 3명이면 인연 줄은 3장, 점이 3개", async ({ page }) => {
   await expect(row.getByRole("link", { name: /모아 보기/ })).toHaveAttribute("aria-label", /3장/);
 });
 
+test("자주 하시는 말이 있으면 사진 아래 이름과 1초마다 번갈아 보이고, 없으면 이름만", async ({ page }) => {
+  const row = await seed(page, 1, { people: [{ ...person(1), id: "s", name: "엄마", saying: "밥은 먹고 다니니?" }] });
+  const caption = row.locator("[data-top] .polaroid [aria-hidden]");
+  // 남은 만남이 적은 사람이 맨 위: 나이가 많은 「엄마」(41세)가 먼저다.
+  await expect(caption).toHaveText(/^엄마/);
+  await expect(caption).toHaveText("“밥은 먹고 다니니?”");
+  await expect(caption).toHaveText(/^엄마/);
+  // 화면 낭독기에는 이름만.
+  await expect(row.locator("[data-top] a")).toHaveAccessibleName(/^엄마/);
+  await row.getByRole("button", { name: "다음" }).press("Enter");
+  await expect(row.locator("[data-top] .polaroid [aria-hidden]")).toHaveCount(0);
+});
+
+test("평소(한 달에 한 번)보다 두 배 넘게 못 만났으면 카드에 「…째 못 뵀어요」 리본, 최근에 만났으면 없다", async ({ page }) => {
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const row = await seed(page, 0, { people: [
+    { ...person(5), id: "o", name: "엄마", relation: "부모님", meetings: [daysAgo(70)] },
+    { ...person(0), id: "r", name: "친구", meetings: [daysAgo(10)] },
+  ] });
+  await expect(row.locator("[data-top]")).toContainText("엄마");
+  await expect(row.locator("[data-top]")).toContainText("2달째 못 뵀어요");
+  await row.getByRole("button", { name: "다음" }).press("Enter");
+  await expect(row.locator("[data-top]")).toContainText("친구");
+  await expect(row.locator("[data-top]")).not.toContainText("못 ");
+});
+
+test("순간에 메모가 있으면 사진 아래 제목과 메모 첫 줄이 번갈아 보인다", async ({ page }) => {
+  await seed(page, 1, { moments: 1 });
+  await page.evaluate((key) => {
+    const v = JSON.parse(localStorage.getItem(key)!);
+    v.moments[0].note = "\n  작년엔 4월 2일에 폈다 \n둘째 줄";
+    localStorage.setItem(key, JSON.stringify(v));
+  }, STORAGE_KEY);
+  await page.reload();
+  const caption = page.getByRole("region", { name: "순간" }).locator("[data-top] .polaroid [aria-hidden]");
+  await expect(caption).toHaveText("순간1");
+  await expect(caption).toHaveText("작년엔 4월 2일에 폈다");
+});
+
 test("14명이면 점 대신 숫자, 누르면 인연 목록", async ({ page }) => {
   const row = await seed(page, 14);
   await expect(row.getByText("/ 14")).toBeVisible();

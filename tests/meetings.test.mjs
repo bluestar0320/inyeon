@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MEMORY_MAX_LENGTH, addMeeting, cleanMeetings, cleanMemories, daysSinceLast, ledger, metThisYear, setMemory } from "../lib/meetings.ts";
+import { MEMORY_MAX_LENGTH, addMeeting, cleanMeetings, cleanMemories, daysSinceLast, ledger, metThisYear, overdueDays, setMemory } from "../lib/meetings.ts";
 
 test("오늘 만남을 더하면 날짜가 쌓이고, 같은 날 두 번 눌러도 두 번 센다", () => {
   const once = addMeeting([], "2026-10-02");
@@ -72,4 +72,19 @@ test("한 줄 기억: 날짜마다 하나, 빈 글은 지우고, 다듬고, 이�
   assert.equal(setMemory([], "2026-10-05", "가".repeat(500))[0].text.length, MEMORY_MAX_LENGTH);
   assert.deepEqual(cleanMemories([{ date: "2026-13-01", text: "x" }, { date: "2026-10-02", text: 3 }, "x", null, { date: "2026-10-03", text: "<b>hi</b>" }]), [{ date: "2026-10-03", text: "<b>hi</b>" }]);
   assert.equal(cleanMemories("nope"), undefined);
+});
+
+test("overdueDays: 평소 간격의 두 배(적어도 3주)를 넘겨야 알린다", () => {
+  const month = { count: 1, unit: "month" };
+  assert.equal(overdueDays([], month, "2026-11-29"), null);
+  assert.equal(overdueDays(["2026-10-15"], month, "2026-11-29"), null); // 45일: 아직
+  assert.equal(overdueDays(["2026-09-29"], month, "2026-11-29"), 61);
+  // 주 5회 사이: 두 배는 사흘이지만 3주까지는 조용히.
+  const often = { count: 5, unit: "week" };
+  assert.equal(overdueDays(["2026-11-20"], often, "2026-11-29"), null);
+  assert.equal(overdueDays(["2026-11-01"], often, "2026-11-29"), 28);
+  // 몇 해에 한 번이면 그만큼 기다린다. 빈도가 0이면 알리지 않는다.
+  assert.equal(overdueDays(["2024-01-01"], { count: 1, unit: "year2" }, "2026-11-29"), null);
+  assert.equal(overdueDays(["2020-01-01"], { count: 1, unit: "year2" }, "2026-11-29") > 0, true);
+  assert.equal(overdueDays(["2020-01-01"], { count: 0, unit: "month" }, "2026-11-29"), null);
 });

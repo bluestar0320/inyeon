@@ -21,6 +21,21 @@ export function daysSinceLast(meetings: string[], today: string): number | null 
   return last ? Math.max(0, dayNumber(today) - dayNumber(last)) : null;
 }
 
+/** 빈도 한 칸의 대략 길이(일). */
+const PERIOD_DAYS: Record<string, number> = { day: 1, week: 7, month: 30, quarter: 91, year: 365 };
+
+/**
+ * 마지막 만남이 평소보다 한참 지났으면 그 일수, 아니면 null. 「만났어요」 기록이 없으면 알 수 없으니 null.
+ * 한참 = 평소 간격의 두 배, 그리고 적어도 3주(주 5회 만나는 사이가 사흘 못 봤다고 알리지 않는다).
+ */
+export function overdueDays(meetings: string[], frequency: Frequency, today: string): number | null {
+  const days = daysSinceLast(meetings, today);
+  if (days === null || !(frequency.count > 0)) return null;
+  const period = PERIOD_DAYS[frequency.unit] ?? 365 * Number(frequency.unit.slice(4));
+  if (!Number.isFinite(period)) return null;
+  return days >= Math.max(21, (2 * period) / frequency.count) ? days : null;
+}
+
 export function metThisYear(meetings: string[], today: string): number {
   const year = today.slice(0, 4);
   return meetings.filter((d) => d.startsWith(year)).length;

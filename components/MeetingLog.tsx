@@ -5,7 +5,8 @@ import { useState } from "react";
 import { count } from "@/lib/analytics";
 import { josa, todayISO } from "@/lib/format";
 import { defineCopy, locale, tr } from "@/lib/i18n";
-import { MEMORY_MAX_LENGTH, addMeeting, daysSinceLast, metThisYear, setMemory } from "@/lib/meetings";
+import { isElder } from "@/lib/birthdays";
+import { MEMORY_MAX_LENGTH, addMeeting, daysSinceLast, metThisYear, overdueDays, setMemory } from "@/lib/meetings";
 import { useActions, useAppState } from "@/lib/store";
 import { metLine } from "@/lib/story";
 import type { Person } from "@/lib/types";
@@ -81,6 +82,44 @@ const SINCE = defineCopy({
 export function lastMetLine(person: Person): string | null {
   const days = daysSinceLast(person.meetings ?? [], todayISO());
   return days === null ? null : tr(SINCE)(days);
+}
+
+/** 지난 날을 주·달·해 중 하나로. 3주 → 3, 2달 → 2. */
+function span(days: number): { n: number; unit: "week" | "month" | "year" } {
+  if (days < 60) return { n: Math.floor(days / 7), unit: "week" };
+  if (days < 365) return { n: Math.floor(days / 30), unit: "month" };
+  return { n: Math.floor(days / 365), unit: "year" };
+}
+
+const OVERDUE = defineCopy({
+  ko: (days: number, elder: boolean) => {
+    const { n, unit } = span(days);
+    const when = unit === "week" ? `${n}주째` : unit === "month" ? (n === 1 ? "한 달째" : `${n}달째`) : `${n}년째`;
+    return `${when} 못 ${elder ? "뵀어요" : "봤어요"}`;
+  },
+  en: (days) => {
+    const { n, unit } = span(days);
+    return `Not seen in ${n} ${unit}${n === 1 ? "" : "s"}`;
+  },
+  ja: (days) => {
+    const { n, unit } = span(days);
+    return `${n}${unit === "week" ? "週間" : unit === "month" ? "か月" : "年"}会えていません`;
+  },
+  es: (days) => {
+    const { n, unit } = span(days);
+    const word = unit === "week" ? "semana" : unit === "month" ? (n === 1 ? "mes" : "mese") : "año";
+    return `${n} ${word}${n === 1 ? "" : "s"} sin verse`;
+  },
+  zh: (days) => {
+    const { n, unit } = span(days);
+    return `已经${n}${unit === "week" ? "周" : unit === "month" ? "个月" : "年"}没见了`;
+  },
+});
+
+/** 첫 화면 카드 리본. 평소보다 한참 못 만났을 때만(lib/meetings.ts overdueDays), 아니면 null. */
+export function overdueRibbon(person: Person): string | null {
+  const days = overdueDays(person.meetings ?? [], person.frequency, todayISO());
+  return days === null ? null : tr(OVERDUE)(days, isElder(person));
 }
 
 /*

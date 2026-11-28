@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 
 import type { DeckCard } from "@/components/CardRow";
 import Deck from "@/components/Deck";
-import { lastMetLine } from "@/components/MeetingLog";
+import { lastMetLine, overdueRibbon } from "@/components/MeetingLog";
 import { meSub } from "@/components/MeSummary";
 import { backupDue } from "@/lib/backup";
 import { birthdayRibbon, upcomingBirthdays } from "@/lib/birthdays";
@@ -19,12 +19,14 @@ import {
 import { growthNote, startIndex } from "@/lib/deck";
 import { formatCount, formatYears } from "@/lib/format";
 import { defineCopy, tr } from "@/lib/i18n";
+import { pickSaying } from "@/lib/meetings";
 import { inOrder } from "@/lib/order";
 import { imageFor } from "@/lib/photos";
 import { relationTag } from "@/lib/story";
 import { useAppState } from "@/lib/store";
 import { copyFor } from "@/lib/tone";
 import { replaceTo } from "@/lib/unsaved";
+import { useToday } from "@/lib/useToday";
 
 const COPY = defineCopy({
   ko: {
@@ -78,6 +80,7 @@ export default function HomePage() {
   const { state, hydrated } = useAppState();
   const copy = copyFor(state.settings.tone);
   const profile = state.profile;
+  const today = useToday();
 
   // 인연 목록에서 「내 순서」를 정했으면 그 순서, 아니면 남은 만남이 적은 사람부터.
   const order = state.settings.peopleOrder;
@@ -136,6 +139,7 @@ export default function HomePage() {
           ...people.map(({ person, result }): DeckCard => {
             const growth = computeGrowth(person);
             const birthday = upcoming.find((u) => u.person.id === person.id);
+            const saying = pickSaying(person.saying, today);
             return {
               id: person.id,
               flipKey: `person:${person.id}`,
@@ -152,7 +156,9 @@ export default function HomePage() {
               unit: t.times,
               // 아이면 성인이 될 때까지 남은 것 하나, 아니면 마지막 만남.
               note: (growth && growthNote(growth)) ?? lastMetLine(person),
-              ribbon: birthday ? birthdayRibbon(person, birthday.days) : null,
+              // 생일이 먼저다. 없으면 평소보다 한참 못 만났을 때 한 줄.
+              ribbon: birthday ? birthdayRibbon(person, birthday.days) : overdueRibbon(person),
+              alt: saying ? `“${saying}”` : null,
             };
           }),
         ]}
@@ -163,6 +169,8 @@ export default function HomePage() {
             href: `/moments/detail?id=${moment.id}`,
             photo: imageFor(moment),
             title: moment.title,
+            // 메모 첫 줄. 사용자가 적은 그대로만(지역마다 다른 개화일 같은 건 지어내지 않는다).
+            alt: moment.note?.split("\n").map((l) => l.trim()).find(Boolean) ?? null,
             sentence: copy.momentSentence(
               moment.title,
               formatCount(result.total),
