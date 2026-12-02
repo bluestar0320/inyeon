@@ -84,6 +84,14 @@ test("체험판 전에 웹에 저장해 둔 기록: 이번 창으로 옮기고 �
   await expect(page.getByText(/웹은 이제 체험판이라/)).toBeVisible();
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
 
+  // 닫기 전에 새로고침해도 안내는 남고, 닫으면 다시 뜨지 않는다.
+  await page.reload();
+  await expect(page.getByText(/웹은 이제 체험판이라/)).toBeVisible();
+  await page.getByRole("button", { name: "알겠어요" }).click();
+  await page.reload();
+  await expect(page.getByText("아빠").first()).toBeVisible();
+  await expect(page.getByText(/웹은 이제 체험판이라/)).toHaveCount(0);
+
   // 이미 넘게 적힌 기록은 그대로 두고, 더 추가하는 것만 막는다.
   await page.goto("/people/new");
   await expect(page.getByRole("heading", { name: /웹 체험판/ })).toBeVisible();

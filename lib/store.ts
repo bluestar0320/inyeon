@@ -375,12 +375,20 @@ function boot(): void {
         }
         void writePhotos(new Map(), oldPhotos).catch(() => undefined);
       }
+      // 안내는 닫을 때까지 이 창에 남긴다. 닫기 전에 새로고침하면 옛 자리는 이미 비어 있어 다시 알 길이 없다.
+      try {
+        if (carried) window.sessionStorage.setItem(CARRIED_KEY, "1");
+        else if (pilot) carried = window.sessionStorage.getItem(CARRIED_KEY) === "1";
+      } catch {
+        // 못 남기면 이번 화면에서만 알린다.
+      }
       emit();
     });
 }
 
 /** 체험판이 되기 전에 웹에 저장해 둔 기록을 이번 창으로 옮겨 왔는지. 한 번 알리고 닫는다(SaveWarning). */
 let carried = false;
+const CARRIED_KEY = "inyeon.carried";
 
 export function useCarried(): boolean {
   return useSyncExternalStore(
@@ -392,6 +400,11 @@ export function useCarried(): boolean {
 
 export function dismissCarried(): void {
   carried = false;
+  try {
+    window.sessionStorage.removeItem(CARRIED_KEY);
+  } catch {
+    // 지우지 못해도 이번 화면에서는 닫힌다.
+  }
   emit();
 }
 
