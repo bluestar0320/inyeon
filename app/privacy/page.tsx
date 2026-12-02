@@ -86,7 +86,7 @@ const POLICY: Record<DocLang, { title: string; sections: DocSection[] }> = {
         title: "보관 장소와 기간",
         body: [
           "모든 기록은 이 기기에만 보관됩니다. 서버와 계정이 없어 운영자를 포함한 누구도 볼 수 없습니다. 이용자가 지울 때까지 보관됩니다.",
-          "기기에 두는 항목: 기록과 설정(브라우저 저장소 relationship-countdown.v1), 직접 넣은 사진(inyeon-photos), 처리방침 확인 시각(inyeon.consent), 방문 수 세기를 끈 표시(inyeon.noCount), 인터넷 없이 화면을 여는 캐시(rc-로 시작). 설치한 앱은 브라우저 저장소가 지워졌을 때 되살리려고 앱 전용 폴더에 기록 사본(records.json)을 하나 더 둡니다.",
+          "기기에 두는 항목: 기록과 설정(브라우저 저장소 relationship-countdown.v1), 직접 넣은 사진(inyeon-photos), 처리방침 확인 시각(inyeon.consent), 방문 수 세기를 끈 표시(inyeon.noCount), 인터넷 없이 화면을 여는 캐시(rc-로 시작). 설치한 앱은 브라우저 저장소가 지워졌을 때 되살리려고 앱 전용 폴더에 기록 사본(records.json)을 하나 더 둡니다. 웹 체험판은 기록과 직접 넣은 사진을 그 창의 저장소(sessionStorage)에만 두고, 창을 닫으면 지워집니다.",
         ],
       },
       { title: "제3자 제공", body: "기록을 누구에게도 제공하거나 판매하지 않습니다. 애초에 기기 밖으로 보내지 않습니다." },
@@ -138,7 +138,7 @@ const POLICY: Record<DocLang, { title: string; sections: DocSection[] }> = {
         title: "Where and how long",
         body: [
           "All records are kept only on this device. There is no server and no account, so no one — including us — can see them. They are kept until you delete them.",
-          "What is stored on the device: records and settings (browser storage relationship-countdown.v1), photos you add (inyeon-photos), when you read this policy (inyeon.consent), a mark that visit counts are off (inyeon.noCount), and a cache for opening screens offline (names starting with rc-). The installed app also keeps one copy of your records (records.json) in its own folder, to restore them if browser storage is cleared.",
+          "What is stored on the device: records and settings (browser storage relationship-countdown.v1), photos you add (inyeon-photos), when you read this policy (inyeon.consent), a mark that visit counts are off (inyeon.noCount), and a cache for opening screens offline (names starting with rc-). The installed app also keeps one copy of your records (records.json) in its own folder, to restore them if browser storage is cleared. The web trial keeps records and photos you add only in that window's storage (sessionStorage), and they are erased when you close the window.",
         ],
       },
       { title: "Sharing with third parties", body: "We never give or sell your records to anyone. They never leave your device in the first place." },
@@ -190,7 +190,7 @@ const POLICY: Record<DocLang, { title: string; sections: DocSection[] }> = {
         title: "保管場所と期間",
         body: [
           "すべての記録はこの端末だけに保管されます。サーバーもアカウントもないため、運営者を含め誰も見ることはできません。利用者が消すまで保管されます。",
-          "端末に置くもの: 記録と設定(ブラウザの保存領域 relationship-countdown.v1)、自分で入れた写真(inyeon-photos)、このポリシーを確認した時刻(inyeon.consent)、訪問数の集計をオフにした印(inyeon.noCount)、オフラインで画面を開くためのキャッシュ(rc-で始まるもの)。インストールしたアプリは、ブラウザの保存領域が消えたときに戻せるよう、アプリ専用フォルダに記録の写し(records.json)をもう一つ置きます。",
+          "端末に置くもの: 記録と設定(ブラウザの保存領域 relationship-countdown.v1)、自分で入れた写真(inyeon-photos)、このポリシーを確認した時刻(inyeon.consent)、訪問数の集計をオフにした印(inyeon.noCount)、オフラインで画面を開くためのキャッシュ(rc-で始まるもの)。インストールしたアプリは、ブラウザの保存領域が消えたときに戻せるよう、アプリ専用フォルダに記録の写し(records.json)をもう一つ置きます。ウェブのお試し版は、記録と自分で入れた写真をそのウィンドウの保存領域(sessionStorage)だけに置き、ウィンドウを閉じると消えます。",
         ],
       },
       { title: "第三者への提供", body: "記録を誰かに提供したり販売したりすることはありません。そもそも端末の外に送りません。" },

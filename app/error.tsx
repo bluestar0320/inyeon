@@ -2,7 +2,7 @@
 
 import { defineCopy, tr } from "@/lib/i18n";
 import { loadPhotos } from "@/lib/photoStore";
-import { STORAGE_KEY } from "@/lib/storageKey";
+import { STORAGE_KEY, recordStorage } from "@/lib/storageKey";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { mirrorClear } from "@/lib/nativeMirror";
 import { isNativeApp, saveFileNatively } from "@/lib/nativeShare";
@@ -97,7 +97,7 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
 
   async function save(): Promise<void> {
     try {
-      let raw = window.localStorage.getItem(STORAGE_KEY) ?? "{}";
+      let raw = recordStorage().getItem(STORAGE_KEY) ?? window.localStorage.getItem(STORAGE_KEY) ?? "{}";
       // 직접 올린 사진은 IndexedDB에 따로 있다(lib/photoStore.ts). 붙일 수 있으면 붙여서 내려받는다.
       try {
         const photos = await loadPhotos();
@@ -150,6 +150,7 @@ export default function Error({ error, reset }: { error: Error; reset: () => voi
           className="btn-danger ml-auto"
           onClick={async () => {
             try {
+              recordStorage().removeItem(STORAGE_KEY);
               window.localStorage.removeItem(STORAGE_KEY);
             } catch {
               // 못 지워도 새로고침은 시도한다.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import AddGate from "@/components/AddGate";
 import PersonEditor from "@/components/PersonEditor";
 import { defineCopy, tr } from "@/lib/i18n";
 import { emptyPerson, useAppState } from "@/lib/store";
@@ -43,6 +44,7 @@ export default function NewPersonPage() {
   const first = hydrated && state.people.length === 0;
 
   return (
+    <AddGate kind="people" count={state.people.length}>
     <div className="space-y-5">
       <div className="pt-2">
         <h1 className="text-xl font-semibold tracking-tight text-ink-900">
@@ -56,5 +58,6 @@ export default function NewPersonPage() {
       </div>
       <PersonEditor initial={initial} />
     </div>
+    </AddGate>
   );
 }

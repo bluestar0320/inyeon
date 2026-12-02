@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import AddGate from "@/components/AddGate";
 import MomentEditor from "@/components/MomentEditor";
 import { defineCopy, tr } from "@/lib/i18n";
 import { emptyMoment, momentFrom, useAppState } from "@/lib/store";
@@ -67,6 +68,7 @@ function NewMoment() {
   const copying = Boolean(from) && seeded && state.moments.some((m) => m.id === from);
 
   return (
+    <AddGate kind="moments" count={state.moments.length}>
     <div className="space-y-5">
       <div className="pt-2">
         <h1 className="text-xl font-semibold tracking-tight text-ink-900">
@@ -80,6 +82,7 @@ function NewMoment() {
       </div>
       <MomentEditor key={initial.id} initial={initial} />
     </div>
+    </AddGate>
   );
 }
 

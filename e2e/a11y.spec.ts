@@ -56,19 +56,13 @@ for (const scheme of ["light", "dark"] as const) {
       });
     }
 
-    test("설치 단추가 뜬 상태에도 위반이 없다", async ({ page }) => {
-      // 이 단추는 브라우저가 "설치해도 된다"고 알려올 때만 나타난다. 그 상태를
-      // 흉내내지 않으면 검사에서 영영 빠진다.
+    test("웹 체험판의 앱 안내(앱으로 가져가기)에도 위반이 없다", async ({ page }) => {
+      // 다른 시나리오는 앱처럼 돈다(inyeon.e2eFull). 이 칸은 웹 체험판에서만 보인다.
       await page.goto("/settings");
-      await page.evaluate(() => {
-        const e = new Event("beforeinstallprompt");
-        (e as unknown as { prompt: () => Promise<void> }).prompt = async () => {};
-        (e as unknown as { userChoice: Promise<unknown> }).userChoice = Promise.resolve({
-          outcome: "dismissed",
-        });
-        window.dispatchEvent(e);
-      });
-      await expect(page.getByRole("button", { name: "홈 화면에 설치" })).toBeVisible();
+      await page.evaluate(() => localStorage.removeItem("inyeon.e2eFull"));
+      await page.reload();
+      // 예전 웹 기록을 옮겨 온 안내 배너와 「나」 화면의 단추, 둘 다 함께 잰다.
+      await expect(page.getByRole("button", { name: "앱으로 가져가기" })).toHaveCount(2);
       const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
       expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     });

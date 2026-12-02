@@ -3,7 +3,8 @@
 import Link from "next/link";
 
 import { defineCopy, tr } from "@/lib/i18n";
-import { dismissChangedElsewhere, useChangedElsewhere, useSaveFailed } from "@/lib/store";
+import { CARRIED, takeToApp } from "@/components/WebPilot";
+import { dismissCarried, dismissChangedElsewhere, useCarried, useChangedElsewhere, useSaveFailed } from "@/lib/store";
 
 const COPY = defineCopy({
   ko: {
@@ -53,10 +54,38 @@ function ChangedElsewhere() {
   );
 }
 
+/** 체험판이 되기 전에 웹에 저장해 둔 기록을 옮겨 왔을 때 한 번. 닫거나 파일을 받으면 사라진다. */
+function Carried() {
+  const t = tr(CARRIED);
+  return (
+    <div role="status" className="mx-auto w-full max-w-3xl px-4 pt-3">
+      <div className="space-y-2 rounded-xl border border-ink-200 bg-surface px-4 py-3 text-xs leading-relaxed text-ink-600">
+        <p>{t.text}</p>
+        <div className="flex gap-4">
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => {
+              takeToApp();
+              dismissCarried();
+            }}
+          >
+            {t.take}
+          </button>
+          <button type="button" className="underline" onClick={dismissCarried}>
+            {t.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** 저장이 실패하는 동안만 뜬다. 조용히 넘기면 사용자는 저장된 줄 안다(lib/store.ts). */
 export default function SaveWarning() {
   const failed = useSaveFailed();
-  if (!failed) return <ChangedElsewhere />;
+  const carried = useCarried();
+  if (!failed) return carried ? <Carried /> : <ChangedElsewhere />;
   const t = tr(COPY);
   return (
     <div role="alert" className="mx-auto w-full max-w-3xl px-4 pt-3">

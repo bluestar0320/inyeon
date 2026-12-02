@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 
-import InstallButton from "@/components/InstallButton";
+import WebPilot from "@/components/WebPilot";
 import MeSummary from "@/components/MeSummary";
 import { analyticsEnabled, countingOff, setCountingOff } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -53,12 +53,10 @@ const COPY = defineCopy({
     notifyDenied: "알림이 막혀 있어요. 휴대폰 설정에서 이 앱의 알림을 허용하면 켤 수 있어요.",
     countTitle: "방문 수 세기",
     countHint: "어느 화면이 열렸는지만 세어서 앱을 고치는 데 씁니다. 입력한 기록은 보내지 않아요. 꺼도 모든 기능을 그대로 쓸 수 있습니다.",
-    installTitle: "홈 화면에 두기",
-    installHint:
-      "설치하면 앱 서랍에 자기 아이콘으로 들어가고, 받아 둔 화면으로 인터넷 없이도 열립니다. 기록은 그대로 이어집니다.",
+    installTitle: "앱으로 계속 쓰기",
     dataTitle: "내 데이터",
     dataHint:
-      "모든 기록은 이 브라우저 안에만 있습니다. 서버로 보내지 않으므로 기기를 바꾸면 내보내기 파일로 옮겨야 합니다. 앱을 지우거나 브라우저 데이터를 비워도 사라지니, 가끔 내보내 두세요.",
+      "웹 체험판이라 기록은 이 창 안에만 있고, 창을 닫으면 사라집니다. 서버로 보내지 않습니다. 계속 쓰려면 내보내기 파일을 앱에서 불러오세요.",
     dataHintApp:
       "모든 기록은 이 휴대폰 안에만 있습니다. 서버로 보내지 않으므로 휴대폰을 바꾸면 내보내기 파일로 옮겨야 합니다. 앱을 지우면 기록도 함께 사라지니, 가끔 내보내 두세요.",
     lastBackup: (date: string) => `마지막 내보내기: ${date}`,
@@ -130,12 +128,10 @@ const COPY = defineCopy({
     notifyDenied: "Notifications are blocked. Allow them for this app in your phone settings, then try again.",
     countTitle: "Visit counts",
     countHint: "We count only which screens are opened, to make the app better. Nothing you enter is sent. Everything still works if you turn this off.",
-    installTitle: "Add to home screen",
-    installHint:
-      "Once installed, it gets its own icon in your app drawer and opens even offline. Your records carry over as they are.",
+    installTitle: "Keep going in the app",
     dataTitle: "My data",
     dataHint:
-      "Everything stays in this browser. Nothing is sent to a server, so when you switch devices, move it with an export file. Uninstalling the app or clearing browser data erases it too, so export now and then.",
+      "This is the web trial, so your records live only in this window and disappear when you close it. Nothing is sent to a server. To keep going, import the export file in the app.",
     dataHintApp:
       "Everything stays on this phone. Nothing is sent to a server, so when you switch phones, move it with an export file. Uninstalling the app erases it too, so export now and then.",
     lastBackup: (date: string) => `Last export: ${date}`,
@@ -208,12 +204,10 @@ const COPY = defineCopy({
     notifyDenied: "通知がオフになっています。端末の設定でこのアプリの通知を許可すると使えます。",
     countTitle: "訪問数の集計",
     countHint: "どの画面が開かれたかだけを数えて、アプリの改善に使います。入力した記録は送りません。オフにしても、すべての機能をそのまま使えます。",
-    installTitle: "ホーム画面に追加",
-    installHint:
-      "インストールするとアプリ一覧に専用のアイコンが入り、保存済みの画面でオフラインでも開けます。記録はそのまま引き継がれます。",
+    installTitle: "アプリで続ける",
     dataTitle: "マイデータ",
     dataHint:
-      "記録はすべてこのブラウザの中だけにあります。サーバーには送らないので、端末を替えるときはエクスポートしたファイルで移してください。アプリを削除したりブラウザのデータを消したりしても消えるので、ときどきエクスポートしておきましょう。",
+      "ウェブのお試し版なので、記録はこのウィンドウの中だけにあり、閉じると消えます。サーバーには送りません。続けるなら、エクスポートしたファイルをアプリでインポートしてください。",
     dataHintApp:
       "記録はすべてこのスマホの中だけにあります。サーバーには送らないので、機種変更のときはエクスポートしたファイルで移してください。アプリを削除すると記録も消えるので、ときどきエクスポートしておきましょう。",
     lastBackup: (date: string) => `最後のエクスポート: ${date}`,
@@ -285,12 +279,10 @@ const COPY = defineCopy({
     notifyDenied: "Las notificaciones están bloqueadas. Permítelas para esta app en los ajustes del teléfono y vuelve a intentarlo.",
     countTitle: "Recuento de visitas",
     countHint: "Solo contamos qué pantallas se abren, para mejorar la app. No se envía nada de lo que escribes. Si lo desactivas, todo sigue funcionando igual.",
-    installTitle: "Añadir a la pantalla de inicio",
-    installHint:
-      "Al instalarla tendrá su propio icono entre tus apps y se abrirá incluso sin conexión. Tus registros se mantienen tal cual.",
+    installTitle: "Sigue en la app",
     dataTitle: "Mis datos",
     dataHint:
-      "Todo se guarda solo en este navegador. No se envía a ningún servidor, así que al cambiar de dispositivo tendrás que pasarlo con un archivo exportado. Si desinstalas la app o borras los datos del navegador, también se pierde, así que exporta de vez en cuando.",
+      "Es la prueba web, así que tus registros viven solo en esta ventana y desaparecen al cerrarla. No se envía nada a ningún servidor. Para seguir, importa el archivo exportado en la app.",
     dataHintApp:
       "Todo se guarda solo en este teléfono. No se envía a ningún servidor, así que al cambiar de teléfono tendrás que pasarlo con un archivo exportado. Si desinstalas la app, también se pierde, así que exporta de vez en cuando.",
     lastBackup: (date: string) => `Última exportación: ${date}`,
@@ -363,11 +355,10 @@ const COPY = defineCopy({
     notifyDenied: "通知被关闭了。在手机设置里允许本应用的通知后再试一次。",
     countTitle: "访问统计",
     countHint: "只统计打开了哪些页面，用来改进应用。你输入的记录不会发送。关闭后，所有功能照常可用。",
-    installTitle: "添加到主屏幕",
-    installHint: "安装后会在应用列表里有自己的图标，没有网络也能打开已保存的页面。记录会原样保留。",
+    installTitle: "在应用里继续",
     dataTitle: "我的数据",
     dataHint:
-      "所有记录只保存在这个浏览器里，不会发送到服务器。换设备时需要用导出的文件迁移。卸载应用或清除浏览器数据也会让记录消失，请不时导出一份。",
+      "这是网页试用版，记录只在这个窗口里，关闭后就会消失，不会发送到服务器。想继续使用，请在应用里导入导出的文件。",
     dataHintApp:
       "所有记录只保存在这部手机里，不会发送到服务器。换手机时需要用导出的文件迁移。卸载应用后记录也会消失，请不时导出一份。",
     lastBackup: (date: string) => `上次导出：${date}`,
@@ -787,14 +778,11 @@ export default function SettingsPage() {
           </div>
         </section>
       )}
-      {/* 설치한 앱 안에서 「홈 화면에 설치」는 뜻이 없다. */}
+      {/* 웹은 체험판이라 홈 화면에 설치해도 창을 닫으면 기록이 사라진다. 설치 대신 앱으로 보낸다. */}
       {!isNativeApp() && (
         <section className="space-y-3 py-4">
-          <div>
-            <p className="text-sm font-semibold text-ink-800">{t.installTitle}</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-400">{t.installHint}</p>
-          </div>
-          <InstallButton />
+          <p className="text-sm font-semibold text-ink-800">{t.installTitle}</p>
+          <WebPilot />
         </section>
       )}
       <section className="space-y-3 py-4">
@@ -806,9 +794,12 @@ export default function SettingsPage() {
           {t.feedbackTitle}
         </a>
       </section>
-        <Link href="/privacy" className="btn-secondary my-4 w-full">
-        {t.privacyLink}
-      </Link>
+      {/* 감싸는 상자: 위 divide-y가 단추의 아래 테두리를 0으로 지웠다. */}
+      <div className="py-4">
+        <Link href="/privacy" className="btn-secondary w-full">
+          {t.privacyLink}
+        </Link>
+      </div>
       <section className="space-y-2 py-4">
         <p className="text-sm font-semibold text-ink-800">{t.lifeTitle}</p>
         <p className="text-xs leading-relaxed text-ink-400">{t.lifeSource(LIFE_TABLE_YEAR)}</p>

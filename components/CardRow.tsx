@@ -151,7 +151,7 @@ function Count({ value }: { value: string }) {
 function Sentence({ card }: { card: DeckCard }) {
   const at = card.sentence.indexOf(card.count);
   return (
-    <p className="font-hand ink break-keep text-[2.5rem] leading-[1.3] [@media(max-height:500px)]:text-[1.75rem]">
+    <p data-deck-sentence="" className="font-hand ink break-keep text-[2.5rem] leading-[1.3] [@media(max-height:500px)]:text-[1.75rem]">
       {at < 0 ? (
         card.sentence
       ) : (
@@ -366,7 +366,7 @@ const CardRow = forwardRef<CardRowHandle, Props>(function CardRow(
       className="flex min-h-0 flex-col [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:items-center [@media(max-height:500px)]:gap-x-8 [@media(max-height:500px)]:px-[6%]"
     >
       {/* 문장. 장이 바뀔 때마다 새로 떠오른다(key). 높이를 잡아 두어 문장 길이로 더미가 출렁이지 않는다. */}
-      <div className="min-h-[9.5rem] px-7 [@media(max-height:500px)]:col-start-1 [@media(max-height:500px)]:row-start-1 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:px-0">
+      <div className="min-h-[9.5rem] shrink-0 px-7 [@media(max-height:500px)]:col-start-1 [@media(max-height:500px)]:row-start-1 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:px-0">
         {card && (
           <div key={card.id} className="deck-line">
             <Sentence card={card} />

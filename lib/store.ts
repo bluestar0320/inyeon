@@ -10,7 +10,8 @@ import { cleanMeetings, cleanMemories, cleanSaying } from "./meetings";
 import { mirrorRead, mirrorWrite } from "./nativeMirror";
 import { loadPhotos, writePhotos } from "./photoStore";
 import { newId } from "./presets";
-import { STORAGE_KEY } from "./storageKey";
+import { STORAGE_KEY, isPilot, recordStorage } from "./storageKey";
+import { isBlocked, unlockedNow } from "./unlock";
 import { LANGS } from "./i18n";
 import type {
   AppState,
@@ -308,8 +309,14 @@ function boot(): void {
   booting = true;
   let found = false;
   let raw: string | null = null;
+  const pilot = isPilot();
   try {
-    raw = window.localStorage.getItem(STORAGE_KEY);
+    raw = recordStorage().getItem(STORAGE_KEY);
+    // 웹이 체험판이 되기 전에 브라우저에 저장해 둔 기록: 이번 창으로 옮기고, 옛 자리는 아래에서 지운다.
+    if (!raw && pilot) {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+      carried = raw !== null;
+    }
     if (raw) {
       state = normalise(JSON.parse(raw));
       found = true;
@@ -331,12 +338,15 @@ function boot(): void {
         }
       });
   // 사진까지 붙인 뒤에 화면을 연다. 먼저 열면 기본 사진이 한 번 보였다가 바뀐다.
+  // 웹 체험판은 사진도 기록 안에 넣어 이 창에만 둔다(stored는 null). 옛 기록을 옮길 때만 IndexedDB를 한 번 읽는다.
+  let oldPhotos: string[] = [];
   void restore
-    .then(loadPhotos)
+    .then(() => (pilot && !carried ? new Map<string, string>() : loadPhotos()))
     .then(
       (photos) => {
         state = withPhotos(state, photos);
-        stored = new Map(photos);
+        if (pilot) oldPhotos = [...photos.keys()];
+        else stored = new Map(photos);
       },
       () => undefined,
     )
@@ -345,7 +355,7 @@ function boot(): void {
       // 사진을 읽는 동안 다른 탭이 저장했으면 그쪽을 따른다. 안 그러면 아래 persist가 처음 읽은 옛 기록으로 덮어쓴다
       // (이 동안 들어온 storage 이벤트는 booted 전이라 버려진다).
       try {
-        const latest = window.localStorage.getItem(STORAGE_KEY);
+        const latest = recordStorage().getItem(STORAGE_KEY);
         if (latest && latest !== raw) {
           state = withPhotos(normalise(JSON.parse(latest)), stored ?? new Map());
           found = true;
@@ -356,8 +366,33 @@ function boot(): void {
       // 채워 넣은 ageAsOf를 바로 저장해 둔다. 안 그러면 다음에 열 때 또 오늘로
       // 채워져서 나이가 영영 제자리를 맴돈다. 기록 안에 있던 옛 사진도 이때 IndexedDB로 옮겨진다.
       if (found) persist();
+      // 이 창에 다 옮겨 적은 뒤에만 옛 자리를 지운다. 못 옮겼으면 다음 접속에 다시 옮긴다.
+      if (carried && !saveFailed) {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // 못 지우면 다음 접속에 또 옮겨 온다.
+        }
+        void writePhotos(new Map(), oldPhotos).catch(() => undefined);
+      }
       emit();
     });
+}
+
+/** 체험판이 되기 전에 웹에 저장해 둔 기록을 이번 창으로 옮겨 왔는지. 한 번 알리고 닫는다(SaveWarning). */
+let carried = false;
+
+export function useCarried(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => carried && booted,
+    () => false,
+  );
+}
+
+export function dismissCarried(): void {
+  carried = false;
+  emit();
 }
 
 /*
@@ -424,7 +459,7 @@ let saveFailed = false;
 
 function persist(): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored ? withoutPhotos(state) : state));
+    recordStorage().setItem(STORAGE_KEY, JSON.stringify(stored ? withoutPhotos(state) : state));
     saveFailed = false;
   } catch {
     saveFailed = true;
@@ -448,7 +483,8 @@ export function useSaveFailed(): boolean {
  * 저장하는 쪽이 자기가 들고 있던 옛 상태로 상대가 추가한 것을 지운다.
  */
 function onStorage(event: StorageEvent): void {
-  if (event.key !== STORAGE_KEY || !booted) return;
+  // 체험판의 sessionStorage는 창마다 따로라 다른 창 소식이 없다. 옛 localStorage 소식은 무시한다.
+  if (event.key !== STORAGE_KEY || !booted || event.storageArea !== recordStorage()) return;
   let next: AppState;
   try {
     next = event.newValue ? normalise(JSON.parse(event.newValue)) : EMPTY_STATE;
@@ -536,6 +572,8 @@ export function useActions() {
   const savePerson = useCallback((person: Person) => {
     update((current) => {
       const exists = current.people.some((p) => p.id === person.id);
+      // 결제 화면을 지나지 않은 추가(창 두 개, 뒤로 가기, 지우고 새로 넣은 뒤 되돌리기)도 여기서 막는다.
+      if (!exists && isBlocked("people", current.people.length, unlockedNow())) return current;
       const people = exists
         ? current.people.map((p) => (p.id === person.id ? person : p))
         : [...current.people, person];
@@ -550,6 +588,7 @@ export function useActions() {
   const saveMoment = useCallback((moment: Moment) => {
     update((current) => {
       const exists = current.moments.some((m) => m.id === moment.id);
+      if (!exists && isBlocked("moments", current.moments.length, unlockedNow())) return current;
       const moments = exists
         ? current.moments.map((m) => (m.id === moment.id ? moment : m))
         : [...current.moments, moment];

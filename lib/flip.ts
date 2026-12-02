@@ -25,7 +25,11 @@ export function playFrom(key: string, el: HTMLElement): void {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const to = el.getBoundingClientRect();
   if (!from.rect.width || !from.rect.height || !to.width || !to.height) return;
-  el.animate(
+  // 홈 카드는 사진만 난다. 사진 둘레의 안쪽 그림자(.polaroid-photo::after)는 제자리에 남아
+  // 커다란 사진 위에 사각 선으로 비친다. 내려앉을 때까지 감춘다.
+  const frame = el.parentElement?.classList.contains("polaroid-photo") ? el.parentElement : null;
+  frame?.setAttribute("data-flying", "");
+  const anim = el.animate(
     [
       {
         transform: `translate(${from.rect.left - to.left}px, ${from.rect.top - to.top}px) scale(${from.rect.width / to.width})`,
@@ -35,6 +39,7 @@ export function playFrom(key: string, el: HTMLElement): void {
     ],
     { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" },
   );
+  if (frame) anim.finished.catch(() => {}).finally(() => frame.removeAttribute("data-flying"));
   // 사진이 아닌 나머지 내용(이름·글)은 사진이 자리 잡은 뒤에 서서히.
   el.querySelectorAll(":scope > * > :not(img)").forEach((rest) =>
     rest.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 160, easing: "ease-out", fill: "backwards" }),

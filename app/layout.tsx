@@ -6,6 +6,7 @@ import Analytics from "@/components/Analytics";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import PaperBackground from "@/components/PaperBackground";
+import { PurchaseCheck } from "@/components/AddGate";
 import BirthdayNotifier from "@/components/BirthdayNotifier";
 import ServiceWorker from "@/components/ServiceWorker";
 import ThemeApplier from "@/components/ThemeApplier";
@@ -66,7 +67,8 @@ export const viewport: Viewport = {
 const THEME_SCRIPT = `
 (function () {
   try {
-    var raw = localStorage.getItem(${JSON.stringify(STORAGE_KEY)});
+    // 웹 체험판은 이 창(sessionStorage)에, 앱은 localStorage에 둔다(lib/storageKey.ts). 옮겨 오기 전의 옛 웹 기록도 본다.
+    var raw = sessionStorage.getItem(${JSON.stringify(STORAGE_KEY)}) || localStorage.getItem(${JSON.stringify(STORAGE_KEY)});
     var settings = raw ? JSON.parse(raw).settings || {} : {};
     var theme = raw ? settings.theme : "system";
     // 글씨 크기도 그리기 전에 정한다. 늦으면 작은 글씨로 한 번 그렸다가 커지며 화면이 출렁인다.
@@ -140,6 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SkipLink />
           {/* 언어가 정해진 뒤에 알림 문구를 만들도록 LangRoot 안에 둔다. */}
           <BirthdayNotifier />
+          <PurchaseCheck />
           <Nav />
           <SaveWarning />
           {/* 아래쪽 시스템 바(제스처 막대)에 마지막 단추가 가리지 않도록 더 준다. */}
